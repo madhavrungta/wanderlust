@@ -374,6 +374,8 @@ def health():
 
 # ── Entry Point ───────────────────────────────────────────────────────────────
 if __name__ == "__main__":
+    import sys
+    sys.stdout.reconfigure(encoding='utf-8')
     print(f"""
 ╔══════════════════════════════════════════════╗
 ║    {AGENT_NAME} — AI Travel Planner         ║
