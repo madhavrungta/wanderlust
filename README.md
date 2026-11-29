@@ -1,267 +1,59 @@
-# ✈️ WanderlustAI — AI Travel Planner
+# WanderlustAI
 
-**An AI-powered travel planning web application built with Python Flask and IBM Watsonx.ai Granite models.**
+A Flask travel planner with a conversational travel assistant, personalized itinerary builder, destination shortlist, trip budget estimator, and transport guide. The AI features use IBM watsonx.ai; the budget calculator and destination guides work locally.
 
-[![Python](https://img.shields.io/badge/Python-3.9+-blue?logo=python)](https://python.org)
-[![Flask](https://img.shields.io/badge/Flask-3.0-black?logo=flask)](https://flask.palletsprojects.com)
-[![IBM Watsonx](https://img.shields.io/badge/IBM-Watsonx.ai-blue?logo=ibm)](https://ibm.com/watsonx)
-[![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-purple?logo=bootstrap)](https://getbootstrap.com)
+## Run locally
 
----
+Python 3.10 or newer is recommended.
 
-## 🌟 Features
-
-| Feature | Description |
-|---|---|
-| 💬 **AI Chat Planner** | Conversational travel assistant powered by IBM Granite LLM |
-| 🗺️ **Trip Dashboard** | Auto-generated day-by-day itineraries with tabs |
-| 🌟 **Bucket List** | 12 curated world-class destinations with filters |
-| 💰 **Cost Calculator** | Budget breakdowns: Budget / Mid-range / Luxury |
-| 🧭 **Travel Modes** | Compare transport by speed, comfort, eco-score |
-| 🌙 **Dark Mode** | Full dark/light theme toggle with persistence |
-| 📱 **Mobile Responsive** | Works perfectly on all screen sizes |
-| 🤖 **AGENT_INSTRUCTIONS** | Customize AI tone, food, safety, and scenery rules |
-
----
-
-## 🏗️ Project Structure
-
-```
-travel-planner-ai/
-├── app.py                  # Flask backend + Watsonx.ai integration + AGENT_INSTRUCTIONS
-├── requirements.txt        # Python dependencies
-├── .env.example            # Environment template (copy to .env)
-├── templates/
-│   └── index.html          # Main responsive HTML page
-└── static/
-    ├── css/
-    │   └── style.css       # Full CSS with dark mode + animations
-    └── js/
-        └── app.js          # Chat, planner, bucket list, cost calc JS
-```
-
----
-
-## 🚀 Quick Start
-
-### Step 1 — Clone / Set Up
-
-```bash
-# Navigate to the project folder
-cd travel-planner-ai
-
-# Create a Python virtual environment
+```powershell
 python -m venv venv
-
-# Activate (Windows)
-venv\Scripts\activate
-
-# Activate (Mac/Linux)
-source venv/bin/activate
+venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-### Step 2 — Install Dependencies
+Add your watsonx.ai API key and project ID to `.env` to enable AI chat and itinerary generation. The app still opens without those credentials, but those two AI features will return a setup message. Start the server:
 
-```bash
-pip install -r requirements.txt
-```
-
-### Step 3 — Configure IBM Watsonx.ai
-
-1. Copy the example env file:
-   ```bash
-   cp .env.example .env
-   ```
-
-2. Edit `.env` with your credentials:
-   ```env
-   WATSONX_API_KEY=your_ibm_cloud_api_key_here
-   WATSONX_PROJECT_ID=your_watsonx_project_id_here
-   WATSONX_URL=https://us-south.ml.cloud.ibm.com
-   WATSONX_MODEL_ID=ibm/granite-3-3-8b-instruct
-   FLASK_SECRET_KEY=your_random_32_char_secret
-   ```
-
-#### Getting IBM Watsonx.ai Credentials
-
-| Credential | Where to find |
-|---|---|
-| `WATSONX_API_KEY` | [IBM Cloud → Manage → Access (IAM) → API Keys](https://cloud.ibm.com/iam/apikeys) |
-| `WATSONX_PROJECT_ID` | [Watsonx.ai Studio → Your Project → Manage → General](https://dataplatform.cloud.ibm.com) |
-| `WATSONX_URL` | Based on your region: `us-south` / `eu-de` / `jp-tok` |
-
-### Step 4 — Run the Application
-
-```bash
+```powershell
 python app.py
 ```
 
-Open your browser at: **http://localhost:5000**
+Then visit http://127.0.0.1:5000.
 
----
+## Configuration
 
-## 🤖 Customizing the AI Agent
+Set these values in `.env`:
 
-All agent behavior is controlled by the `AGENT_INSTRUCTIONS` section at the top of `app.py`:
-
-```python
-# ── AGENT CUSTOMIZATION ────────────────────────────────────────────────────
-AGENT_NAME        = "WanderlustAI"       # Change the agent's name
-AGENT_TONE        = "friendly, enthusiastic, and knowledgeable"
-
-SAFETY_RULES = """
-- Always mention travel insurance recommendations.
-- Warn about visa/entry requirements.
-...
-"""
-
-FOOD_PREFERENCES = """
-- Suggest a balance of local street food and mid-range restaurants.
-- Always include vegetarian options.
-...
-"""
-
-SCENERY_STYLE = """
-- Prioritize UNESCO World Heritage Sites.
-- Include adventure and relaxation options.
-...
-"""
-
-BUDGET_PHILOSOPHY = """
-- Provide tiered estimates: Budget / Mid-range / Luxury.
-...
-"""
-
-EXTRA_TRAITS = """
-- Encourage sustainable tourism.
-- Share fascinating cultural facts.
-...
-"""
+```env
+WATSONX_API_KEY=your_ibm_cloud_api_key
+WATSONX_PROJECT_ID=your_watsonx_project_id
+WATSONX_URL=https://us-south.ml.cloud.ibm.com
+WATSONX_MODEL_ID=ibm/granite-3-3-8b-instruct
+FLASK_SECRET_KEY=replace_with_a_long_random_secret
 ```
 
-Just edit these strings and restart the server — no other changes needed.
+`WATSONX_MODEL_ID` defaults to `ibm/granite-3-3-8b-instruct`. Choose a model available in your watsonx.ai region and project. Never commit `.env` or publish credentials.
 
----
+## Project layout
 
-## 🧩 API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `POST` | `/api/chat` | Send message to Granite AI, get travel response |
-| `POST` | `/api/generate-plan` | Generate full itinerary JSON |
-| `POST` | `/api/calculate-cost` | Get cost estimate for trip |
-| `GET`  | `/api/bucket-list` | Get 12 curated bucket-list destinations |
-| `GET`  | `/api/travel-modes` | Get transport mode comparison data |
-| `POST` | `/api/clear-chat` | Clear session conversation history |
-| `GET`  | `/api/health` | Health check + config status |
-
-### Example API Requests
-
-**Chat:**
-```bash
-curl -X POST http://localhost:5000/api/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Plan a 7-day trip to Japan on a mid-range budget"}'
+```text
+app.py                 Flask routes and watsonx.ai integration
+templates/index.html   Travel planner interface
+static/css/style.css   Responsive visual design
+static/js/app.js       Chat, planner, budget and guide interactions
 ```
 
-**Generate Plan:**
-```bash
-curl -X POST http://localhost:5000/api/generate-plan \
-  -H "Content-Type: application/json" \
-  -d '{"destination":"Bali","days":5,"budget":"Budget","travel_style":"Beach & Relaxation"}'
-```
+## API
 
-**Calculate Cost:**
-```bash
-curl -X POST http://localhost:5000/api/calculate-cost \
-  -H "Content-Type: application/json" \
-  -d '{"destination":"Thailand","days":10,"travelers":2,"budget":"Mid-range"}'
-```
+| Method | Route | Purpose |
+| --- | --- | --- |
+| GET | `/api/health` | App and watsonx configuration status |
+| POST | `/api/chat` | Chat with the travel assistant |
+| POST | `/api/generate-plan` | Generate an itinerary |
+| POST | `/api/calculate-cost` | Estimate trip costs in USD |
+| GET | `/api/bucket-list` | Curated destination ideas |
+| GET | `/api/travel-modes` | Compare transport options |
+| POST | `/api/clear-chat` | Clear the current chat session |
 
----
-
-## 🌐 Deployment
-
-### Option A — Render (Free Tier)
-
-1. Push code to GitHub (do NOT include `.env`).
-2. Create a new **Web Service** on [render.com](https://render.com).
-3. Set Build Command: `pip install -r requirements.txt`
-4. Set Start Command: `gunicorn app:app --bind 0.0.0.0:$PORT`
-5. Add all environment variables from `.env` in the Render dashboard.
-
-### Option B — IBM Code Engine (Recommended for Watsonx)
-
-```bash
-# Install IBM Cloud CLI + Code Engine plugin
-ibmcloud login
-ibmcloud ce application create \
-  --name wanderlust-ai \
-  --image YOUR_DOCKER_IMAGE \
-  --env-from-secret watsonx-secrets \
-  --port 5000
-```
-
-### Option C — Docker
-
-```bash
-# Build image
-docker build -t wanderlust-ai .
-
-# Run with env file
-docker run -p 5000:5000 --env-file .env wanderlust-ai
-```
-
-`Dockerfile` (create if needed):
-```dockerfile
-FROM python:3.11-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-EXPOSE 5000
-CMD ["gunicorn", "app:app", "--bind", "0.0.0.0:5000", "--workers", "2"]
-```
-
-### Option D — Local Production
-
-```bash
-gunicorn app:app --bind 0.0.0.0:5000 --workers 2 --timeout 120
-```
-
----
-
-## 🔐 Security Notes
-
-- ✅ API key stored in `.env` — never in code
-- ✅ `.env` excluded from git via `.gitignore`
-- ✅ `FLASK_SECRET_KEY` protects session cookies
-- ✅ CORS configured via Flask-Cors
-- ⚠️ For production, set `FLASK_DEBUG=false`
-- ⚠️ Use HTTPS in production (Render/Code Engine handle this automatically)
-
----
-
-## 🛠️ Supported IBM Granite Models
-
-| Model ID | Speed | Quality | Cost |
-|---|---|---|---|
-| `ibm/granite-3-3-8b-instruct` | ⚡⚡⚡ | ⭐⭐⭐⭐⭐ | 💰💰 |
-| `ibm/granite-3-8b-instruct` | ⚡⚡⚡ | ⭐⭐⭐⭐ | 💰💰 |
-| `ibm/granite-3-2b-instruct` | ⚡⚡⚡⚡ | ⭐⭐⭐ | 💰 |
-
----
-
-## 🤝 License
-
-MIT License — free for personal and commercial use.
-
----
-
-## 🙏 Built With
-
-- **[IBM Watsonx.ai](https://ibm.com/watsonx)** — Enterprise AI Platform
-- **[IBM Granite](https://www.ibm.com/granite)** — Foundation Model Family
-- **[Flask](https://flask.palletsprojects.com)** — Python Web Framework
-- **[Bootstrap 5](https://getbootstrap.com)** — CSS Framework
-- **[Bootstrap Icons](https://icons.getbootstrap.com)** — Icon Library
+For production, set a strong `FLASK_SECRET_KEY`, disable Flask debug mode, and serve the app with a production WSGI server such as Gunicorn.

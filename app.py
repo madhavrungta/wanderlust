@@ -85,7 +85,11 @@ CORS(app)
 WATSONX_API_KEY  = os.getenv("WATSONX_API_KEY")
 WATSONX_URL      = os.getenv("WATSONX_URL", "https://us-south.ml.cloud.ibm.com")
 WATSONX_PROJECT  = os.getenv("WATSONX_PROJECT_ID")
-MODEL_ID         = os.getenv("WATSONX_MODEL_ID", "ibm/granite-4-h-small")
+MODEL_ID         = os.getenv("WATSONX_MODEL_ID", "mistralai/mistral-small-3-1-24b-instruct-2503")
+WATSONX_SETUP_MESSAGE = (
+    "IBM IAM could not find the configured API key. Create or copy an active "
+    "IBM Cloud API key, set it as WATSONX_API_KEY in .env, and restart the app."
+)
 
 # ── Build System Prompt from AGENT_INSTRUCTIONS ───────────────────────────────
 SYSTEM_PROMPT = f"""You are {AGENT_NAME}, an expert AI travel planning assistant powered by IBM Watsonx.ai Granite.
@@ -156,7 +160,7 @@ def chat_with_granite(user_message: str, conversation_history: list) -> str:
     """Send message to Granite model and return response."""
     model = get_watsonx_client()
     if not model:
-        return "⚠️ Unable to connect to IBM Watsonx.ai. Please check your API credentials in the .env file."
+        return f"\u26a0\ufe0f {WATSONX_SETUP_MESSAGE}"
 
     # Build conversation prompt
     messages_text = ""
@@ -183,7 +187,7 @@ def generate_travel_plan(destination: str, days: int, budget: str, travel_style:
     """Generate a structured travel plan."""
     model = get_watsonx_client()
     if not model:
-        return {"error": "Watsonx.ai unavailable"}
+        return {"error": WATSONX_SETUP_MESSAGE}
 
     prompt = f"""{SYSTEM_PROMPT}
 
